@@ -1,84 +1,161 @@
-# IPRMS Frontend
+# IPR Management System — Frontend
 
-Frontend for the **Immovable Property Returns Management System (IPRMS)** —
-a compliance tool for the Government of Tripura implementing Rule-18 of the
-Tripura Civil Services (Conduct) Rules, 1988.
+A modern web application for the **Immovable Property Return (IPR) Management System**, enabling government employees to file, track, and manage property declarations through a multi-level approval workflow.
 
-Built with **Vite + React + TypeScript + Tailwind CSS v4**, talking to a
-Spring Boot backend (`ipr-backend`) over a JSON REST API secured with JWT.
+**Live App:** `https://ipr-frontend-l3tj.onrender.com`  
+**Backend API:** [IPR-Backend](https://github.com/anikskr13/IPR-Backend)
 
-## Stack
+---
 
-- Vite 8 + React 19 + TypeScript
-- Tailwind CSS v4 (via `@tailwindcss/postcss`)
-- React Router v7
-- Axios
+## Tech Stack
 
-## Getting started
+| Layer | Technology |
+|-------|-----------|
+| Language | TypeScript 6 |
+| Framework | React 19 |
+| Routing | React Router v7 |
+| Styling | Tailwind CSS v4 |
+| HTTP Client | Axios |
+| Build Tool | Vite 8 |
+| Linting | OxLint |
 
-```bash
-npm install
-npm run dev
-```
+---
 
-The dev server runs on `http://localhost:5173` and proxies all `/api/*`
-requests to the backend at `http://localhost:8081` (see `vite.config.ts`).
-Run the Spring Boot backend with the `dev` profile (default) on port 8081
-and everything will just work — no CORS configuration needed in dev.
+## Features
 
-## Building for production
+### Three Role-Based Dashboards
 
-```bash
-npm run build
-```
+**Authority Dashboard**
+- Manage departments, offices, and employees
+- Create and manage user login credentials
+- Review and approve/return IPR submissions from HODs
+- Full visibility across all departments and returns
 
-Output goes to `dist/`. Serve it with any static file server, or behind the
-same reverse proxy / domain as the backend so that `/api/v1/*` resolves to
-the backend without CORS issues.
+**HOD Dashboard**
+- View all employees in their department
+- Review employee IPR submissions — approve or return with remarks
+- Send and manage IPR deadline notifications to offices
+- Track submission status across the department
 
-If the frontend and backend are deployed on **different origins**, set:
+**Employee Dashboard**
+- File and manage IPR returns with a multi-step form
+- Declare immovable properties (add, edit, delete)
+- Submit formal declaration along with the return
+- Track submission history with full workflow audit timeline
+- View active notifications from HOD
 
-```
-VITE_API_BASE_URL=https://your-backend-host.example.com
-```
+### Key UI Features
+- JWT-based authentication with protected routes per role
+- Workflow audit log displayed as an interactive timeline
+- Status badges reflecting real-time return status
+- Skeleton loaders for async data
+- Confirm dialogs for destructive actions
+- Fully responsive layout
 
-in a `.env` file (or your hosting provider's env settings) before building.
-The backend's `CorsConfig` already allowlists `http://localhost:5173`,
-`http://localhost:3000`, and a couple of production/ngrok origins — update
-that list if you deploy somewhere else.
+---
 
-## Project structure
+## Project Structure
 
 ```
 src/
-  api/         Axios client + one module per backend resource
-  components/  Shared UI (layout, buttons, form fields, modals, etc.)
-  context/     AuthContext (JWT/session) and ToastContext (notifications)
-  pages/       One file per route
-  types/       TypeScript types mirroring every backend DTO exactly
-  utils/       Formatting, JWT decoding, token storage, error helpers
+├── api/              # Axios client, all API call functions
+├── components/       # Reusable UI components
+│   ├── AppLayout.tsx           # Main sidebar + header shell
+│   ├── AuthLayout.tsx          # Login page wrapper
+│   ├── PropertyFormModal.tsx   # Property add/edit modal
+│   ├── WorkflowLogTimeline.tsx # Audit trail timeline
+│   ├── StatusBadge.tsx         # Return status indicator
+│   ├── FormFields.tsx          # Shared form input components
+│   └── ...
+├── pages/            # Role-specific page components
+│   ├── LoginPage.tsx
+│   ├── AuthorityDashboardPage.tsx
+│   ├── AuthorityDepartmentsPage.tsx
+│   ├── AuthorityOfficesPage.tsx
+│   ├── AuthorityEmployeesPage.tsx
+│   ├── AuthorityUsersPage.tsx
+│   ├── AuthorityIprReturnsPage.tsx
+│   ├── AuthorityReturnDetailPage.tsx
+│   ├── AdminDashboardPage.tsx
+│   ├── AdminEmployeesPage.tsx
+│   ├── AdminNotificationsPage.tsx
+│   ├── AdminReturnsPage.tsx
+│   ├── AdminReturnDetailPage.tsx
+│   ├── EmployeeDashboardPage.tsx
+│   ├── IprReturnFormPage.tsx
+│   ├── MyReturnsPage.tsx
+│   ├── HistoryPage.tsx
+│   ├── HistoryDetailPage.tsx
+│   └── ProfilePage.tsx
+├── context/          # Auth context and JWT parsing
+├── types/            # TypeScript interfaces and types
+└── main.tsx          # App entry point
 ```
 
-## Roles & routes
+---
 
-| Role     | Routes |
-|----------|--------|
-| Employee | `/dashboard`, `/my-returns`, `/my-returns/new`, `/my-returns/:id` |
-| Admin    | `/admin/dashboard`, `/admin/returns`, `/admin/returns/:id`, `/admin/employees`, `/admin/notifications` |
+## Running Locally
 
-`/login` and `/register` are public. Everything else requires a valid JWT
-(stored in `localStorage`) and routes you to the right dashboard based on
-the `role` claim in the token.
+### Prerequisites
+- Node.js 18+
+- Backend running locally or accessible via URL
 
-## Notes
+### Setup
 
-- The original design mockups reference an `Emblem_of_Tripura.png` asset
-  that wasn't included with the design files. A stylised inline SVG emblem
-  (`src/components/Emblem.tsx`) stands in for it — drop a real image into
-  `public/` and swap the component's contents if you have one.
-- IPR returns follow the status flow `DRAFT → SUBMITTED → APPROVED` (or
-  `RETURNED`), matching the backend's `IprStatus` enum. Once submitted, a
-  return becomes read-only to the employee; only an Admin can approve it.
-- Filing (creating, editing, submitting an IPR return) is only allowed while
-  an Admin-configured "filing window" notification is active and within its
-  date range — mirroring the backend's `isFilingWindowOpen()` check.
+```bash
+# Clone the repository
+git clone https://github.com/anikskr13/IPR-Frontend.git
+cd IPR-Frontend
+
+# Install dependencies
+npm install
+```
+
+Create a `.env` file in the root of the project. Choose one of the following:
+
+**Option A — Use the live deployed backend (no backend setup needed)**
+```env
+VITE_API_BASE_URL=https://ipr-backend-lk3l.onrender.com
+```
+
+**Option B — Use a locally running backend**
+```env
+VITE_API_BASE_URL=http://localhost:8080
+```
+
+Then start the dev server:
+```bash
+npm run dev
+```
+
+The app will be available at `http://localhost:5173`.
+
+### Build for Production
+
+```bash
+npm run build
+# Output goes to dist/
+```
+
+---
+
+## Environment Variables
+
+| Variable | Description |
+|----------|-------------|
+| `VITE_API_BASE_URL` | Base URL of the backend API (no trailing slash) |
+
+---
+
+## Deployment
+
+This project is deployed as a **Static Site on Render**.  
+Render runs `npm install && npm run build` and serves the `dist/` folder.  
+Auto-deploys on every push to the `main` branch.
+
+---
+
+## Author
+
+**Anik Sarkar**  
+[GitHub](https://github.com/anikskr13)
