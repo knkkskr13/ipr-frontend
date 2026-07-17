@@ -109,7 +109,7 @@ export function IprReturnFormPage() {
           .then((n) => setFilingNotification(n));
       }
     });
-  }, []);
+  }, [user]);
 
   // When notification loads, set reportingYear to notification session
   useEffect(() => {
@@ -117,6 +117,16 @@ export function IprReturnFormPage() {
       setReportingYear(filingNotification.session);
     }
   }, [filingNotification, isNew]);
+
+  const isFilingWindowOpen = useMemo(() => {
+    if (!filingNotification || !filingNotification.active) return false;
+    const d = new Date();
+    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    return today >= filingNotification.startDate && today <= filingNotification.endDate;
+  }, [filingNotification]);
+
+  const isExempt = user?.role === 'ROLE_HOD';
+  const canCreateReturn = isNew ? (isFilingWindowOpen || isExempt) : true;
 
   // Load existing IPR return + properties + declaration if editing
   useEffect(() => {
@@ -386,6 +396,29 @@ export function IprReturnFormPage() {
         <div className="p-6 max-w-3xl mx-auto">
           <div className="bg-red-50 border border-red-300 text-red-700 text-sm rounded-lg px-4 py-3">
             {loadError}
+          </div>
+        </div>
+      </AppLayout>
+    );
+  }
+
+  if (!canCreateReturn) {
+    return (
+      <AppLayout>
+        <div className="p-6 max-w-xl mx-auto text-center py-16">
+          <div className="bg-amber-50 border border-amber-200 rounded-2xl p-8 shadow-sm flex flex-col items-center">
+            <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mb-4">
+              <svg xmlns="http://www.w3.org/2000/svg" className="w-8 h-8 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+              </svg>
+            </div>
+            <h2 className="text-lg font-bold text-gray-800 mb-2">Filing Window Closed</h2>
+            <p className="text-sm text-gray-500 max-w-sm mb-6 leading-relaxed">
+              The filing window for immovable property returns is currently closed for your office. You cannot create a new IPR return at this time.
+            </p>
+            <Button onClick={() => navigate('/my-returns')} variant="outline">
+              Back to My Returns
+            </Button>
           </div>
         </div>
       </AppLayout>

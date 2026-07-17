@@ -56,7 +56,7 @@ export function MyReturnsPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [user]);
 
   const filtered = useMemo(() => {
     const sorted = [...returns].sort((a, b) => b.reportingYear.localeCompare(a.reportingYear));

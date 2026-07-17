@@ -50,7 +50,7 @@ export function EmployeeDashboardPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [user]);
 
   const stats = useMemo(() => {
     const total = returns.length;
@@ -70,6 +70,8 @@ export function EmployeeDashboardPage() {
   );
 
   const isFilingWindowOpen = isNotificationWindowOpen(notification);
+  const isExempt = user?.role === 'ROLE_HOD';
+  const canFile = (isFilingWindowOpen || isExempt) && emp?.officeId;
 
   const initials = user?.name
     ? user.name
@@ -190,7 +192,7 @@ export function EmployeeDashboardPage() {
             Quick Dashboard Actions
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {isFilingWindowOpen && emp?.officeId ? (
+            {canFile ? (
               <Link to="/my-returns/new">
                 <Button fullWidth icon={
                   <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
