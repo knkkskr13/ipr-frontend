@@ -6,14 +6,15 @@ import { EmptyState } from '@/components/EmptyState';
 import { Spinner } from '@/components/Spinner';
 import { StatusBadge } from '@/components/StatusBadge';
 import { useAuth } from '@/context/AuthContext';
-import { employeeIprReturnApi } from '@/api/employee';
+import { employeeIprReturnApi, employeeMeApi, employeeNotificationApi } from '@/api/employee';
 import type { IprReturnResponse } from '@/types/iprReturn';
 import { formatDate } from '@/utils/format';
 import { getErrorMessage } from '@/utils/getErrorMessage';
 
 export function HistoryPage() {
-  const { role } = useAuth();
+  const { user } = useAuth();
   const [returns, setReturns] = useState<IprReturnResponse[]>([]);
+  const [filingWindowOpen, setFilingWindowOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
@@ -22,12 +23,26 @@ export function HistoryPage() {
     let active = true;
     setIsLoading(true);
 
-    // Fetch personal history using the employee endpoint
-    const fetchFn = employeeIprReturnApi.getAll();
-
-    fetchFn
-      .then((data) => {
-        if (active) setReturns(data);
+    employeeMeApi.getMe()
+      .then((empData) => {
+        if (!active) return;
+        return Promise.all([
+          employeeIprReturnApi.getAll(),
+          empData.officeId ? employeeNotificationApi.getActive(empData.officeId)
+            .then((n) => {
+              const d = new Date();
+              const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+              return n.active && today >= n.startDate && today <= n.endDate;
+            })
+            .catch(() => false) : Promise.resolve(false),
+        ]);
+      })
+      .then((res) => {
+        if (!active || !res) return;
+        const [returnsData, isOpen] = res;
+        setReturns(returnsData || []);
+        const isExempt = user?.role === 'ROLE_HOD';
+        setFilingWindowOpen(isOpen || isExempt);
       })
       .catch((err) => {
         if (active) setError(getErrorMessage(err, 'Could not load IPR returns.'));
@@ -39,7 +54,7 @@ export function HistoryPage() {
     return () => {
       active = false;
     };
-  }, [role]);
+  }, [user]);
 
   const filtered = useMemo(() => {
     const sorted = [...returns].sort((a, b) => b.reportingYear.localeCompare(a.reportingYear));
@@ -83,12 +98,12 @@ export function HistoryPage() {
             <EmptyState
               title={returns.length === 0 ? 'No IPR returns found.' : 'No returns match your search.'}
               description={
-                returns.length === 0
+                returns.length === 0 && filingWindowOpen
                   ? 'File your first IPR return to start tracking its history.'
                   : undefined
               }
               action={
-                returns.length === 0 ? (
+                returns.length === 0 && filingWindowOpen ? (
                   <Link
                     to="/my-returns/new"
                     className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 transition"

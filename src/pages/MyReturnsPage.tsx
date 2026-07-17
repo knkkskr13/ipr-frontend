@@ -31,7 +31,8 @@ export function MyReturnsPage() {
           employeeIprReturnApi.getAll(),
           empData.officeId ? employeeNotificationApi.getActive(empData.officeId)
             .then((n) => {
-              const today = new Date().toISOString().slice(0, 10);
+              const d = new Date();
+              const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
               return n.active && today >= n.startDate && today <= n.endDate;
             })
             .catch(() => false) : Promise.resolve(false),
@@ -42,7 +43,7 @@ export function MyReturnsPage() {
         const [returnsData, isOpen] = res;
         setReturns(returnsData);
         // HODs and Authorities are not restricted by the filing window on the backend.
-        const isExempt = user?.role === 'ROLE_HOD' || user?.role === 'ROLE_AUTHORITY';
+        const isExempt = user?.role === 'ROLE_HOD';
         setFilingWindowOpen(isOpen || isExempt);
       })
       .catch((err) => {

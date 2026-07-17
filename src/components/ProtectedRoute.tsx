@@ -22,9 +22,7 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
   }
 
   if (allowedRoles && role && !allowedRoles.includes(role)) {
-    const fallback = role === 'ROLE_AUTHORITY' 
-      ? '/authority/dashboard' 
-      : role === 'ROLE_HOD' 
+    const fallback = role === 'ROLE_HOD' 
       ? '/hod/dashboard' 
       : '/dashboard';
     return <Navigate to={fallback} replace />;

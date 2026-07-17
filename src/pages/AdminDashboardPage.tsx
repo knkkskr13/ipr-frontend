@@ -140,7 +140,7 @@ export function AdminDashboardPage() {
               <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              HOD USER
+              HOD
             </span>
             {emp?.service && (
               <span className="text-xs font-bold text-blue-800 bg-blue-100 border border-blue-300 rounded-lg px-3 py-1.5 shadow-sm flex items-center gap-1.5 uppercase tracking-wide">
@@ -263,7 +263,7 @@ export function AdminDashboardPage() {
                   </svg>
                 }
               >
-                Manage Employees
+                View Employees
               </Button>
             </Link>
           </div>

@@ -3,7 +3,6 @@ import type { ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { Emblem } from './Emblem';
-import { authorityIprReturnApi } from '@/api/authority';
 import { hodIprReturnApi } from '@/api/hod';
 import { employeeNotificationApi, employeeMeApi } from '@/api/employee';
 import { formatDate } from '@/utils/format';
@@ -99,15 +98,6 @@ const ICONS = {
 
 // ── Nav definitions ────────────────────────────────────────────────────────────
 
-const authorityNav: NavItem[] = [
-  { to: '/authority/dashboard',    label: 'Dashboard',   icon: ICONS.dashboard },
-  { to: '/authority/departments',  label: 'Departments', icon: ICONS.department },
-  { to: '/authority/offices',      label: 'Offices',     icon: ICONS.office },
-  { to: '/authority/employees',    label: 'Employees',   icon: ICONS.users },
-  { to: '/authority/users',        label: 'User Credentials', icon: ICONS.key },
-  { to: '/authority/ipr-returns',  label: 'Forwarded Returns', icon: ICONS.clipboardCheck },
-];
-
 const hodNav: NavItem[] = [
   { to: '/hod/dashboard',     label: 'Dashboard',    icon: ICONS.dashboard },
   { to: '/profile',           label: 'My Profile',   icon: ICONS.profile },
@@ -131,21 +121,6 @@ const employeeNavIpr: NavItem[] = [
 
 function buildBreadcrumbs(pathname: string): { label: string; path: string }[] {
   const home = { label: 'Home', path: '/' };
-
-  // Authority routes
-  if (pathname === '/authority/dashboard')  return [home];
-  if (pathname === '/authority/departments') return [home, { label: 'Departments', path: '/authority/departments' }];
-  if (pathname === '/authority/offices')     return [home, { label: 'Offices', path: '/authority/offices' }];
-  if (pathname === '/authority/employees')   return [home, { label: 'Employees', path: '/authority/employees' }];
-  if (pathname === '/authority/users')       return [home, { label: 'User Credentials', path: '/authority/users' }];
-  if (pathname === '/authority/ipr-returns') return [home, { label: 'Forwarded Returns', path: '/authority/ipr-returns' }];
-  
-  if (pathname.startsWith('/authority/returns')) {
-    const base = [home, { label: 'All Returns', path: '/authority/returns' }];
-    const m = pathname.match(/^\/authority\/returns\/(\d+)/);
-    if (m) return [...base, { label: `Return #${m[1]}`, path: pathname }];
-    return base;
-  }
 
   // Employee routes
   if (pathname === '/dashboard') return [home];
@@ -189,7 +164,7 @@ function SideNavLink({ item, onClick }: { item: NavItem; onClick: () => void }) 
     <NavLink
       to={item.to}
       onClick={onClick}
-      end={item.to === '/dashboard' || item.to === '/hod/dashboard' || item.to === '/authority/dashboard'}
+      end={item.to === '/dashboard' || item.to === '/hod/dashboard'}
       className={({ isActive }) =>
         `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition ${
           isActive
@@ -227,7 +202,8 @@ const AppLayout: React.FC<Props> = ({ children }) => {
           employeeNotificationApi.getActive(emp.officeId)
             .then((n) => {
               if (n && n.id) {
-                const today = new Date().toISOString().slice(0, 10);
+                const d = new Date();
+                const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
                 const isOpen = n.active && today >= n.startDate && today <= n.endDate;
                 setBellNotifications([{
                   id: n.id,
@@ -260,29 +236,12 @@ const AppLayout: React.FC<Props> = ({ children }) => {
           setBellNotifications(notifications);
         })
         .catch(() => setBellNotifications([]));
-    } else if (role === 'ROLE_AUTHORITY') {
-      authorityIprReturnApi.getHodPending()
-        .then((pending) => {
-          const notifications: BellNotification[] = [];
-          if (pending && pending.length > 0) {
-            notifications.push({
-              id: 1,
-              title: 'Forwarded Returns Awaiting Review',
-              message: `${pending.length} return${pending.length > 1 ? 's' : ''} forwarded and waiting for your approval`,
-              type: 'warning',
-            });
-          }
-          setBellNotifications(notifications);
-        })
-        .catch(() => setBellNotifications([]));
     }
   }, [role, user]);
 
   const displayName = user?.name ?? 'User';
   
-  const designationLine = role === 'ROLE_AUTHORITY'
-    ? 'Super Admin'
-    : role === 'ROLE_HOD'
+  const designationLine = role === 'ROLE_HOD'
     ? 'Head of Department'
     : 'Employee';
 
@@ -324,22 +283,16 @@ const AppLayout: React.FC<Props> = ({ children }) => {
             </div>
           </div>
           <div className={`mt-2 px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-widest text-center ${
-            role === 'ROLE_AUTHORITY'
-              ? 'bg-red-500/30 text-red-200 border border-red-400/30'
-              : role === 'ROLE_HOD' 
+            role === 'ROLE_HOD' 
               ? 'bg-blue-500/30 text-blue-200 border border-blue-400/30' 
               : 'bg-green-500/20 text-green-300 border border-green-400/30'
           }`}>
-            {role === 'ROLE_AUTHORITY' ? '🛡 Authority Portal' : role === 'ROLE_HOD' ? '🏛 HOD Portal' : '👤 Employee Portal'}
+            {role === 'ROLE_HOD' ? '🏛 HOD Portal' : '👤 Employee Portal'}
           </div>
         </div>
 
         {/* Nav */}
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-          {role === 'ROLE_AUTHORITY' && authorityNav.map((item) => (
-            <SideNavLink key={item.to} item={item} onClick={closeMobile} />
-          ))}
-
           {role === 'ROLE_HOD' && hodNav.map((item) => (
             <SideNavLink key={item.to} item={item} onClick={closeMobile} />
           ))}
@@ -470,7 +423,7 @@ const AppLayout: React.FC<Props> = ({ children }) => {
                     </div>
                     <div className="px-4 py-2.5 border-t border-gray-100 bg-gray-50">
                       <p className="text-xs text-gray-400 text-center">
-                        {role === 'ROLE_AUTHORITY' || role === 'ROLE_HOD' ? 'Showing review alerts' : 'Showing filing window alerts'}
+                        {role === 'ROLE_HOD' ? 'Showing review alerts' : 'Showing filing window alerts'}
                       </p>
                     </div>
                   </div>
@@ -492,9 +445,7 @@ const AppLayout: React.FC<Props> = ({ children }) => {
                 <div className="hidden sm:block text-left">
                   <p className="text-sm font-bold text-gray-900 leading-tight">{displayName}</p>
                   <p className={`mt-1 inline-block text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md border shadow-sm ${
-                    role === 'ROLE_AUTHORITY'
-                      ? 'bg-purple-50 text-purple-700 border-purple-200'
-                      : role === 'ROLE_HOD'
+                    role === 'ROLE_HOD'
                       ? 'bg-amber-50 text-amber-700 border-amber-200'
                       : 'bg-teal-50 text-teal-700 border-teal-200'
                   }`}>
@@ -520,9 +471,7 @@ const AppLayout: React.FC<Props> = ({ children }) => {
                     <div className="px-4 py-3 border-b border-gray-100">
                       <p className="text-sm font-bold text-gray-800">{displayName}</p>
                       <p className={`mt-1 inline-block text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md border shadow-sm ${
-                        role === 'ROLE_AUTHORITY'
-                          ? 'bg-purple-50 text-purple-700 border-purple-200'
-                          : role === 'ROLE_HOD'
+                        role === 'ROLE_HOD'
                           ? 'bg-amber-50 text-amber-700 border-amber-200'
                           : 'bg-teal-50 text-teal-700 border-teal-200'
                       }`}>
@@ -532,8 +481,7 @@ const AppLayout: React.FC<Props> = ({ children }) => {
 
                     {/* Menu items */}
                     <div className="py-1">
-                      {role !== 'ROLE_AUTHORITY' && (
-                        <button
+                      <button
                           onClick={() => {
                             setProfileDropdownOpen(false);
                             navigate('/profile');
@@ -545,11 +493,8 @@ const AppLayout: React.FC<Props> = ({ children }) => {
                           </svg>
                           My Profile
                         </button>
-                      )}
 
-                      {role !== 'ROLE_AUTHORITY' && (
-                        <div className="border-t border-gray-100 my-1" />
-                      )}
+                      <div className="border-t border-gray-100 my-1" />
 
                       <button
                         onClick={() => {

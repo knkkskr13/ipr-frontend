@@ -16,21 +16,12 @@ import { AdminReturnDetailPage } from '@/pages/AdminReturnDetailPage';
 import { AdminEmployeesPage } from '@/pages/AdminEmployeesPage';
 import { AdminNotificationsPage } from '@/pages/AdminNotificationsPage';
 import { ProfilePage } from '@/pages/ProfilePage';
-import { AuthorityDashboardPage } from '@/pages/AuthorityDashboardPage';
-import { AuthorityDepartmentsPage } from '@/pages/AuthorityDepartmentsPage';
-import { AuthorityOfficesPage } from '@/pages/AuthorityOfficesPage';
-import { AuthorityEmployeesPage } from '@/pages/AuthorityEmployeesPage';
-import { AuthorityUsersPage } from '@/pages/AuthorityUsersPage';
-
-import { AuthorityIprReturnsPage } from '@/pages/AuthorityIprReturnsPage';
-import { AuthorityReturnDetailPage } from '@/pages/AuthorityReturnDetailPage';
 
 /** Sends an already-authenticated user to the dashboard for their role,
  *  used on "/" and to keep logged-in users away from /login. */
 function RoleHome() {
   const { role, isLoading } = useAuth();
   if (isLoading) return <FullPageSpinner />;
-  if (role === 'ROLE_AUTHORITY') return <Navigate to="/authority/dashboard" replace />;
   if (role === 'ROLE_HOD') return <Navigate to="/hod/dashboard" replace />;
   return <Navigate to="/dashboard" replace />;
 }
@@ -111,7 +102,7 @@ function AppRoutes() {
       <Route
         path="/profile"
         element={
-          <ProtectedRoute allowedRoles={['ROLE_EMPLOYEE', 'ROLE_HOD', 'ROLE_AUTHORITY']}>
+          <ProtectedRoute allowedRoles={['ROLE_EMPLOYEE', 'ROLE_HOD']}>
             <ProfilePage />
           </ProtectedRoute>
         }
@@ -158,29 +149,6 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       />
-
-      {/* AUTHORITY Specific */}
-      <Route
-        path="/authority/dashboard"
-        element={
-          <ProtectedRoute allowedRoles={['ROLE_AUTHORITY']}>
-            <AuthorityDashboardPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/authority/departments"
-        element={
-          <ProtectedRoute allowedRoles={['ROLE_AUTHORITY']}>
-            <AuthorityDepartmentsPage />
-          </ProtectedRoute>
-        }
-      />
-      <Route path="/authority/offices" element={<ProtectedRoute allowedRoles={['ROLE_AUTHORITY']}><AuthorityOfficesPage /></ProtectedRoute>} />
-      <Route path="/authority/employees" element={<ProtectedRoute allowedRoles={['ROLE_AUTHORITY']}><AuthorityEmployeesPage /></ProtectedRoute>} />
-      <Route path="/authority/users" element={<ProtectedRoute allowedRoles={['ROLE_AUTHORITY']}><AuthorityUsersPage /></ProtectedRoute>} />
-      <Route path="/authority/ipr-returns" element={<ProtectedRoute allowedRoles={['ROLE_AUTHORITY']}><AuthorityIprReturnsPage /></ProtectedRoute>} />
-      <Route path="/authority/ipr-returns/:id" element={<ProtectedRoute allowedRoles={['ROLE_AUTHORITY']}><AuthorityReturnDetailPage /></ProtectedRoute>} />
 
       {/* Root + fallback */}
       <Route

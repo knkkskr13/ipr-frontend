@@ -57,7 +57,6 @@ export function WorkflowLogTimeline({ log }: Props) {
                   <span className="ml-1.5 inline-flex items-center gap-1 text-xs font-medium text-gray-400 bg-white border border-gray-200 rounded px-1.5 py-0.5">
                     {entry.role === 'ROLE_EMPLOYEE' ? 'Employee' : 
                      entry.role === 'ROLE_HOD' ? 'Head of Department' : 
-                     entry.role === 'ROLE_AUTHORITY' ? 'Authority' : 
                      entry.role.replace('ROLE_', '')}
                   </span>
                 </p>

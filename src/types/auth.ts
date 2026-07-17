@@ -1,4 +1,4 @@
-export type UserRole = 'ROLE_AUTHORITY' | 'ROLE_HOD' | 'ROLE_EMPLOYEE';
+export type UserRole = 'ROLE_HOD' | 'ROLE_EMPLOYEE';
 
 export interface LoginRequest {
   username: string;
