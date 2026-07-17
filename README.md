@@ -1,9 +1,6 @@
 # IPR Management System — Frontend
 
-A modern web application for the **Immovable Property Return (IPR) Management System**, enabling government employees to file, track, and manage property declarations through a multi-level approval workflow.
-
-**Live App:** `https://ipr-frontend-l3tj.onrender.com`  
-**Backend API:** [IPR-Backend](https://github.com/anikskr13/IPR-Backend)
+A modern web application for the **Immovable Property Return (IPR) Management System**, enabling government employees to file, track, and manage property declarations through a simplified workflow.
 
 ---
 
@@ -23,34 +20,26 @@ A modern web application for the **Immovable Property Return (IPR) Management Sy
 
 ## Features
 
-### Three Role-Based Dashboards
+### Role-Based Portals
 
-**Authority Dashboard**
-- Manage departments, offices, and employees
-- Create and manage user login credentials
-- Review and approve/return IPR submissions from HODs
-- Full visibility across all departments and returns
+**HOD Portal**
+- View all employees in their department.
+- Review employee IPR submissions — approve or return with remarks.
+- See detailed workflow actions history in a centered modal with background blur.
+- Send and manage active IPR filing window notifications to offices under their department.
 
-**HOD Dashboard**
-- View all employees in their department
-- Review employee IPR submissions — approve or return with remarks
-- Send and manage IPR deadline notifications to offices
-- Track submission status across the department
+**Employee Portal**
+- File and manage IPR returns using a step-by-step form process.
+- Declare immovable properties (add, edit, delete details) linked to their IPR returns.
+- Submit a formal declaration along with the return.
+- Track return status history through their personal dashboard.
+- View active deadline notifications from HOD.
 
-**Employee Dashboard**
-- File and manage IPR returns with a multi-step form
-- Declare immovable properties (add, edit, delete)
-- Submit formal declaration along with the return
-- Track submission history with full workflow audit timeline
-- View active notifications from HOD
-
-### Key UI Features
-- JWT-based authentication with protected routes per role
-- Workflow audit log displayed as an interactive timeline
-- Status badges reflecting real-time return status
-- Skeleton loaders for async data
-- Confirm dialogs for destructive actions
-- Fully responsive layout
+### Key UI/UX features
+- **JWT Authentication** — Secure login and routing protecting access dynamically based on HOD or Employee roles.
+- **Workflow History Timeline Modal** — Beautiful centered overlay displaying return audit actions with a blurred background.
+- **Dynamic Status Badges** — Real-time indicators of return states (DRAFT, SUBMITTED, APPROVED, RETURNED, FORWARDED).
+- **Responsive Layout** — Responsive design constructed cleanly for desktop, tablet, and mobile browsers.
 
 ---
 
@@ -58,38 +47,13 @@ A modern web application for the **Immovable Property Return (IPR) Management Sy
 
 ```
 src/
-├── api/              # Axios client, all API call functions
-├── components/       # Reusable UI components
-│   ├── AppLayout.tsx           # Main sidebar + header shell
-│   ├── AuthLayout.tsx          # Login page wrapper
-│   ├── PropertyFormModal.tsx   # Property add/edit modal
-│   ├── WorkflowLogTimeline.tsx # Audit trail timeline
-│   ├── StatusBadge.tsx         # Return status indicator
-│   ├── FormFields.tsx          # Shared form input components
-│   └── ...
-├── pages/            # Role-specific page components
-│   ├── LoginPage.tsx
-│   ├── AuthorityDashboardPage.tsx
-│   ├── AuthorityDepartmentsPage.tsx
-│   ├── AuthorityOfficesPage.tsx
-│   ├── AuthorityEmployeesPage.tsx
-│   ├── AuthorityUsersPage.tsx
-│   ├── AuthorityIprReturnsPage.tsx
-│   ├── AuthorityReturnDetailPage.tsx
-│   ├── AdminDashboardPage.tsx
-│   ├── AdminEmployeesPage.tsx
-│   ├── AdminNotificationsPage.tsx
-│   ├── AdminReturnsPage.tsx
-│   ├── AdminReturnDetailPage.tsx
-│   ├── EmployeeDashboardPage.tsx
-│   ├── IprReturnFormPage.tsx
-│   ├── MyReturnsPage.tsx
-│   ├── HistoryPage.tsx
-│   ├── HistoryDetailPage.tsx
-│   └── ProfilePage.tsx
-├── context/          # Auth context and JWT parsing
-├── types/            # TypeScript interfaces and types
-└── main.tsx          # App entry point
+├── api/              # Axios configuration and backend endpoint handlers (auth, employee, hod)
+├── components/       # Reusable components (AppLayout, FormFields, StatusBadge, Spinner, ConfirmDialog)
+├── context/          # Auth context and JWT token processing logic
+├── pages/            # View pages (LoginPage, EmployeeDashboardPage, AdminDashboardPage, AdminReturnDetailPage)
+├── types/            # TypeScript interface definitions (auth, employee, property, declaration, iprReturn)
+├── utils/            # Helper formatters and workflow action configurations
+└── main.tsx          # React application entry point
 ```
 
 ---
@@ -98,32 +62,32 @@ src/
 
 ### Prerequisites
 - Node.js 18+
-- Backend running locally or accessible via URL
+- Backend running locally or accessible via URL (default: `http://localhost:8081`)
 
 ### Setup
 
 ```bash
 # Clone the repository
-git clone https://github.com/anikskr13/IPR-Frontend.git
-cd IPR-Frontend
+git clone https://github.com/knkkskr13/ipr-frontend.git
+cd ipr-frontend
 
 # Install dependencies
 npm install
 ```
 
-Create a `.env` file in the root of the project. Choose one of the following:
+Create a `.env` file in the root of the project:
 
-**Option A — Use the live deployed backend (no backend setup needed)**
+**Option A — Use a locally running backend (default)**
+```env
+VITE_API_BASE_URL=http://localhost:8081
+```
+
+**Option B — Use a deployed backend**
 ```env
 VITE_API_BASE_URL=https://ipr-backend-lk3l.onrender.com
 ```
 
-**Option B — Use a locally running backend**
-```env
-VITE_API_BASE_URL=http://localhost:8080
-```
-
-Then start the dev server:
+Then start the development server:
 ```bash
 npm run dev
 ```
@@ -134,24 +98,8 @@ The app will be available at `http://localhost:5173`.
 
 ```bash
 npm run build
-# Output goes to dist/
+# Output assets are compiled into the dist/ directory
 ```
-
----
-
-## Environment Variables
-
-| Variable | Description |
-|----------|-------------|
-| `VITE_API_BASE_URL` | Base URL of the backend API (no trailing slash) |
-
----
-
-## Deployment
-
-This project is deployed as a **Static Site on Render**.  
-Render runs `npm install && npm run build` and serves the `dist/` folder.  
-Auto-deploys on every push to the `main` branch.
 
 ---
 
